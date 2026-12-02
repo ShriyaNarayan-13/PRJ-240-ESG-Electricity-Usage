@@ -1,0 +1,12 @@
+# PRJ 240 — ESG Campus Electricity Monitoring System
+# Production and Local Execution Runtime Dependencies
+
+Flask>=3.1.0
+flask-cors>=6.0.0
+Werkzeug>=3.1.0
+reportlab>=5.0.0
+numpy>=2.0.0
+scikit-learn>=1.6.0
+scipy>=1.15.0
+requests>=2.31.0
+pillow>=10.0.0

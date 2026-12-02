@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRJ 240 | ESG Campus Login</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+        }
+        .login-container {
+            width: 100%; max-width: 420px; padding: 35px;
+            background: white; border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.12);
+        }
+        .logo { text-align: center; font-size: 42px; margin-bottom: 12px; }
+        h1 { text-align: center; color: #166534; font-size: 25px; margin-bottom: 8px; }
+        .subtitle {
+            text-align: center; color: #64748b; font-size: 14px;
+            line-height: 1.5; margin-bottom: 28px;
+        }
+        label { display: block; margin-bottom: 8px; color: #334155; font-size: 14px; font-weight: bold; }
+        input {
+            width: 100%; padding: 13px; margin-bottom: 18px;
+            border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px;
+        }
+        input:focus { outline: 2px solid #86efac; border-color: #16a34a; }
+        button {
+            width: 100%; padding: 13px; border: none; border-radius: 8px;
+            background: #166534; color: white; font-size: 16px;
+            font-weight: bold; cursor: pointer;
+        }
+        button:hover { background: #14532d; }
+        button:disabled { opacity: .65; cursor: wait; }
+        #message { margin-top: 16px; text-align: center; font-size: 14px; line-height: 1.5; }
+        .error { color: #b91c1c; }
+        .success { color: #166534; }
+        .footer { margin-top: 24px; text-align: center; font-size: 12px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <main class="login-container">
+        <div class="logo" aria-hidden="true">🌱</div>
+        <h1>ESG Campus Portal</h1>
+        <p class="subtitle">PRJ 240 · Campus Electricity Monitoring System<br>Sign in to access the dashboard</p>
+
+        <form id="loginForm">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text"
+                   placeholder="Enter username" autocomplete="username" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   placeholder="Enter password" autocomplete="current-password" required>
+
+            <button id="loginButton" type="submit">Sign In</button>
+            <p id="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="footer">Secure access · ESG Campus Monitoring</p>
+    </main>
+
+    <script>
+        const form = document.getElementById("loginForm");
+        const button = document.getElementById("loginButton");
+        const message = document.getElementById("message");
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            button.disabled = true;
+            button.textContent = "Signing in...";
+            message.className = "";
+            message.textContent = "";
+
+            try {
+                const response = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        username: document.getElementById("username").value.trim(),
+                        password: document.getElementById("password").value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Login failed. Please check your credentials.");
+                }
+
+                message.className = "success";
+                message.textContent = "Login successful. Opening dashboard...";
+                window.location.assign("/");
+            } catch (error) {
+                message.className = "error";
+                message.textContent = error.message || "Unable to connect to the server.";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Sign In";
+            }
+        });
+    </script>
+</body>
+</html>
